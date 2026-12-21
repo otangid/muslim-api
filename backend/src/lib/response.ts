@@ -14,10 +14,13 @@ export function badRequest(message: string) {
 
 export const sendJson = <T>(status: number, message: string, data?: T) => {
   const headers = new Headers();
-  if (process.env.NODE_ENV !== "development") {
+  if (process.env.NODE_ENV !== "development" && status >= 200 && status < 300) {
     headers.set("Cache-Control", "public, s-maxage=3600, stale-while-revalidate=59");
   }
-  return NextResponse.json({ status: status, message: message, data: data });
+  return NextResponse.json(
+    { status: status, message: message, data: data },
+    { status, headers },
+  );
 };
 
 export const withErrorHandler = (handler: Function) => {
